@@ -710,6 +710,32 @@
       border: 1px solid #a855f7;
     }
 
+    .badge-cross-fail {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #ef4444;
+    }
+
+    .badge-cross-reclaim {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
+    }
+
     /* =========================================================================
        6. NSE DELIVERY & CUSTOM STRIKE INSPECTOR TABLES
        ========================================================================= */
@@ -1158,6 +1184,12 @@
         <span id="copilotVerdictBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-slate-100 text-slate-800 border-slate-300">
           Evaluating...
         </span>
+        <span id="copilotIntradayPill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border bg-blue-50 text-blue-800 border-blue-300" title="Intraday Quick-Trade Score (Enter, Book, Exit Same Day)">
+          ⚡ Intraday: —
+        </span>
+        <span id="copilotSwingPill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border bg-indigo-50 text-indigo-800 border-indigo-300" title="2-3 Day Swing Carry Score (Multi-Day Trend, Theta & DTE Safe)">
+          🌊 Swing 2-3D: —
+        </span>
         <span id="copilotBanPill" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border bg-green-50 text-green-800 border-green-300">
           ✅ F&amp;O Ban Clear
         </span>
@@ -1189,17 +1221,29 @@
       <div id="copilotPaneConfluence" class="flex flex-col gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5" id="copilotStructureChips"></div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-500">Evaluate Side:</span>
-            <div class="seg-pills" id="copilotSidePills">
-              <button type="button" class="seg-btn active" data-cside="AUTO" onclick="setCopilotSide('AUTO')">⚡ Auto Best</button>
-              <button type="button" class="seg-btn" data-cside="CE" onclick="setCopilotSide('CE')">🟢 Call (CE)</button>
-              <button type="button" class="seg-btn" data-cside="PE" onclick="setCopilotSide('PE')">🔴 Put (PE)</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Horizon:</span>
+              <div class="seg-pills" id="copilotHorizonPills">
+                <button type="button" class="seg-btn active" data-chorizon="HYBRID" onclick="setCopilotHorizon('HYBRID')">🔀 Hybrid</button>
+                <button type="button" class="seg-btn" data-chorizon="INTRADAY" onclick="setCopilotHorizon('INTRADAY')">⚡ Intraday</button>
+                <button type="button" class="seg-btn" data-chorizon="SWING" onclick="setCopilotHorizon('SWING')">🌊 Swing 2-3D</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500">Evaluate Side:</span>
+              <div class="seg-pills" id="copilotSidePills">
+                <button type="button" class="seg-btn active" data-cside="AUTO" onclick="setCopilotSide('AUTO')">⚡ Auto Best</button>
+                <button type="button" class="seg-btn" data-cside="CE" onclick="setCopilotSide('CE')">🟢 Call (CE)</button>
+                <button type="button" class="seg-btn" data-cside="PE" onclick="setCopilotSide('PE')">🔴 Put (PE)</button>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="copilotPillarsGrid"></div>
+
+        <div class="rounded-lg border px-3 py-2 text-[11.5px] flex flex-wrap items-center justify-between gap-2" id="copilotCarryGateStrip"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 text-[11.5px]" id="copilotActionFooter"></div>
       </div>
@@ -1265,6 +1309,8 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2" id="calcOutputGrid"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="calcDualExitPlan"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-[11px] font-semibold text-slate-600" id="calcAdviceBar"></div>
       </div>
@@ -1567,7 +1613,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-600">
         <span>Verifies Last Price vs Close Price, Custom Strike Lookup &amp; Matrix Reflection, 25-Nov 83.22L Deliverable Qty, CSV Prev-Close guard, Crossovers &amp; SHA-256.</span>
         <button type="button" class="ctrl-btn btn-dark min-h-[32px]" id="runQaBtn" onclick="runAutomatedQaSuite()">
-          ▶ Run All 18 E2E Tests
+          ▶ Run All 21 E2E Tests
         </button>
       </div>
 
@@ -1901,6 +1947,7 @@
       // Option Buyer Strategy Copilot & Risk Calculator State
       copilotTab: "confluence", // "confluence" | "greeks" | "calculator"
       copilotCollapsed: false,
+      copilotHorizon: "HYBRID", // "HYBRID" | "INTRADAY" | "SWING"
       copilotSide: "AUTO", // "AUTO" | "CE" | "PE"
       greeksSideFilter: "OTM", // "OTM" | "CE" | "PE"
       calcSelectedLeg: "105_CE",
@@ -4023,13 +4070,48 @@
     /* =========================================================================
        10. LIVE DIGIT-CROSSOVER DETECTOR (1→2D & 2→3D) + SIMULATOR
        ========================================================================= */
-    function evaluateCellCrossover(cell) {
+    function evaluateCellCrossover(cell, prevDayCell = null, spotCtx = null) {
       const price = getDisplayOptPrice(cell);
       if (!cell || price === null || price === undefined) return null;
       const ltp = Number(price);
+      const high = cell.h !== null && cell.h !== undefined ? Number(cell.h) : ltp;
       const low = cell.l !== null && cell.l !== undefined ? Number(cell.l) : ltp;
       const prevC = cell.prevClose !== null && cell.prevClose !== undefined ? Number(cell.prevClose) : ltp;
       const prevTick = cell.prevTickLtp !== null && cell.prevTickLtp !== undefined ? Number(cell.prevTickLtp) : ltp;
+      const clv = high > low ? Number(((ltp - low) / (high - low)).toFixed(2)) : 1.0;
+
+      // Check if previous trading day had a digit crossover (e.g. Friday crossover -> Monday follow-through check)
+      const prevHit = prevDayCell ? evaluateCellCrossover(prevDayCell, null, null) : null;
+      if (prevHit && (prevHit.kind === "2to3" || prevHit.kind === "1to2")) {
+        const thresh = prevHit.kind === "2to3" ? 100 : 10;
+        const prevDayLtp = Number(getDisplayOptPrice(prevDayCell) ?? prevHit.toPrice);
+        if (ltp < thresh) {
+          return {
+            kind: "failed",
+            origKind: prevHit.kind,
+            threshold: thresh,
+            status: "FAILED",
+            clv,
+            fromPrice: prevDayLtp,
+            toPrice: ltp
+          };
+        }
+        const spotConfirmed = !spotCtx || (
+          spotCtx.type === "CE"
+            ? (spotCtx.spot >= spotCtx.prevHigh || spotCtx.spot >= spotCtx.vwap)
+            : (spotCtx.spot <= spotCtx.prevLow || spotCtx.spot <= spotCtx.vwap)
+        );
+        if (ltp >= thresh && low < thresh && spotConfirmed) {
+          return {
+            kind: prevHit.kind,
+            threshold: thresh,
+            status: "RECLAIM",
+            clv,
+            fromPrice: low,
+            toPrice: ltp
+          };
+        }
+      }
 
       const crossed2to3 =
         ltp >= 100 && (
@@ -4040,7 +4122,14 @@
       if (crossed2to3) {
         const refFrom = (prevTick > 0 && prevTick < 100) ? prevTick
           : (low > 0 && low < 100) ? low : prevC;
-        return { kind: "2to3", fromPrice: refFrom, toPrice: ltp };
+        return {
+          kind: "2to3",
+          threshold: 100,
+          status: clv < 0.55 ? "WICK_WARN" : "LIVE_BREAK",
+          clv,
+          fromPrice: refFrom,
+          toPrice: ltp
+        };
       }
 
       const crossed1to2 =
@@ -4052,7 +4141,14 @@
       if (crossed1to2) {
         const refFrom = (prevTick > 0 && prevTick < 10) ? prevTick
           : (low > 0 && low < 10) ? low : prevC;
-        return { kind: "1to2", fromPrice: refFrom, toPrice: ltp };
+        return {
+          kind: "1to2",
+          threshold: 10,
+          status: clv < 0.55 ? "WICK_WARN" : "LIVE_BREAK",
+          clv,
+          fromPrice: refFrom,
+          toPrice: ltp
+        };
       }
 
       return null;
@@ -4061,6 +4157,7 @@
     function scanLiveCrossoversOnTodayRow() {
       if (state.daywiseRows.length === 0) return;
       const todayRow = state.daywiseRows[state.daywiseRows.length - 1];
+      const prevRow = state.daywiseRows.length >= 2 ? state.daywiseRows[state.daywiseRows.length - 2] : null;
       const nowTime = new Date().toLocaleTimeString("en-IN", { hour12: false });
       const events = [];
       let has1to2 = false;
@@ -4070,12 +4167,27 @@
       tracked.forEach(k => {
         ["PE", "CE"].forEach(type => {
           const cell = todayRow.options[k]?.[type];
-          const hit = evaluateCellCrossover(cell);
+          const prevCell = prevRow ? prevRow.options[k]?.[type] : null;
+          const spotCtx = prevRow ? {
+            type,
+            spot: todayRow.spotLast ?? todayRow.spotClose,
+            prevHigh: prevRow.spotHigh ?? prevRow.spotClose,
+            prevLow: prevRow.spotLow ?? prevRow.spotClose,
+            vwap: state.chainMetrics.vwap || (todayRow.spotLast ?? todayRow.spotClose)
+          } : null;
+          const hit = evaluateCellCrossover(cell, prevCell, spotCtx);
           if (hit) {
             if (hit.kind === "1to2") has1to2 = true;
             if (hit.kind === "2to3") has2to3 = true;
+            const leg = state.chainMetrics.legsByKey.get(`${k}_${type}`);
+            const isWritingTrap = leg?.oiRegime?.code === "SB";
             events.push({
               kind: hit.kind,
+              origKind: hit.origKind || hit.kind,
+              status: hit.status || "LIVE_BREAK",
+              threshold: hit.threshold || 0,
+              clv: hit.clv ?? 1.0,
+              isWritingTrap,
               strike: k,
               type,
               fromPrice: hit.fromPrice,
@@ -5138,23 +5250,43 @@
 
       const has1to2 = events.some(e => e.kind === "1to2");
       const has2to3 = events.some(e => e.kind === "2to3");
-      const borderBg = has1to2 && has2to3
-        ? "bg-gradient-to-r from-amber-50 to-purple-50 border-purple-300 text-slate-900"
-        : has2to3
-          ? "bg-purple-50 border-purple-300 text-purple-900"
-          : "bg-amber-50 border-amber-300 text-amber-900";
+      const hasFailed = events.some(e => e.status === "FAILED");
+      const borderBg = hasFailed && !has1to2 && !has2to3
+        ? "bg-red-50 border-red-300 text-red-900"
+        : has1to2 && has2to3
+          ? "bg-gradient-to-r from-amber-50 to-purple-50 border-purple-300 text-slate-900"
+          : has2to3
+            ? "bg-purple-50 border-purple-300 text-purple-900"
+            : "bg-amber-50 border-amber-300 text-amber-900";
 
       banner.className = `rounded-[10px] border px-3 py-2 mb-2.5 text-[11.5px] font-bold tabular-nums flex flex-wrap items-center justify-between gap-2 ${borderBg}`;
       banner.innerHTML = `
         <div class="flex flex-wrap items-center gap-2">
-          <span class="uppercase text-[10px] font-black tracking-wide px-1.5 py-0.5 rounded bg-slate-900 text-white">LIVE CROSSOVER</span>
+          <span class="uppercase text-[10px] font-black tracking-wide px-1.5 py-0.5 rounded ${hasFailed && !has1to2 && !has2to3 ? "bg-red-700" : "bg-slate-900"} text-white">${hasFailed && !has1to2 && !has2to3 ? "TRAP WARNING" : "LIVE CROSSOVER"}</span>
           ${events.map(ev => {
+            if (ev.status === "FAILED") {
+              return `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border bg-red-100 text-red-900 border-red-400" title="Previous session crossed ₹${ev.threshold}, now trading below it — avoid buying until reclaimed!">
+                  ❌ FAILED &lt;₹${ev.threshold}:
+                  <strong>${fmtStrike(ev.strike)} ${ev.type}</strong>
+                  (₹${fmtOpt(ev.fromPrice)} → ₹${fmtOpt(ev.toPrice)})
+                  ${ev.isWritingTrap ? `<span class="text-[9.5px] px-1 rounded bg-red-700 text-white">WRITING TRAP</span>` : ""}
+                </span>
+              `;
+            }
             const is2to3 = ev.kind === "2to3";
+            const tag = ev.status === "RECLAIM"
+              ? `<span class="badge-cross-reclaim">🔄 RECLAIM</span>`
+              : ev.status === "WICK_WARN"
+                ? `<span class="badge-cross-fail">⚠️ WICK (CLV ${Math.round((ev.clv || 0) * 100)}%)</span>`
+                : "";
             return `
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ${is2to3 ? "bg-purple-100 text-purple-800 border-purple-300" : "bg-amber-100 text-amber-900 border-amber-400"}">
                 ${is2to3 ? "🚀 2→3D:" : "⚡ 1→2D:"}
                 <strong>${fmtStrike(ev.strike)} ${ev.type}</strong>
                 (₹${fmtOpt(ev.fromPrice)} → ₹${fmtOpt(ev.toPrice)})
+                ${tag}
+                ${ev.isWritingTrap ? `<span class="badge-cross-fail">⚠️ WRITING TRAP</span>` : ""}
                 <span class="text-[9.5px] opacity-75">${ev.time}</span>
               </span>
             `;
@@ -6371,118 +6503,261 @@ if __name__ == "__main__":
       } catch (e) {}
     }
 
-    function pickRecommendedBuyerStrike(side) {
+    function computeMultiDaySwingMetrics() {
+      const rows = state.daywiseRows || [];
+      const spot = state.spot.price || 1;
+      const closes = rows.map(r => Number(r.spotLast ?? r.spotClose ?? spot)).filter(n => !Number.isNaN(n) && n > 0);
+      const calcEma = (arr, period) => {
+        if (!arr.length) return spot;
+        const k = 2 / (period + 1);
+        let ema = arr[0];
+        for (let i = 1; i < arr.length; i++) ema = arr[i] * k + ema * (1 - k);
+        return Number(ema.toFixed(2));
+      };
+      const ema5 = calcEma(closes.slice(-8), 5);
+      const ema10 = calcEma(closes.slice(-15), 10);
+      const last5 = rows.slice(-5);
+      const sma5 = last5.length
+        ? last5.reduce((s, r) => s + Number(r.spotLast ?? r.spotClose ?? spot), 0) / last5.length
+        : spot;
+      const atr5 = last5.length
+        ? Math.max(spot * 0.008, last5.reduce((s, r) => s + Math.max(0.01, (r.spotHigh || spot) - (r.spotLow || spot)), 0) / last5.length)
+        : spot * 0.015;
+      const stretchAtr = Number(((spot - sma5) / Math.max(atr5, 0.01)).toFixed(2));
+      const prevRow = rows.length >= 2 ? rows[rows.length - 2] : rows[0] || null;
+      const prevHigh = prevRow ? Number(prevRow.spotHigh ?? prevRow.spotClose ?? spot) : spot;
+      const prevLow = prevRow ? Number(prevRow.spotLow ?? prevRow.spotClose ?? spot) : spot;
+      const prevClose = prevRow ? Number(prevRow.spotClose ?? prevRow.spotLast ?? spot) : spot;
+      const rsVsNifty = Number(((state.spot.chp || 0) - (state.nifty.chp || 0)).toFixed(2));
+      return { ema5, ema10, sma5: Number(sma5.toFixed(2)), atr5: Number(atr5.toFixed(2)), stretchAtr, prevHigh, prevLow, prevClose, rsVsNifty };
+    }
+
+    function pickRecommendedBuyerStrike(side, horizon = "HYBRID") {
       const cm = state.chainMetrics;
+      const targetDelta = horizon === "SWING" ? 0.56 : 0.46;
       const candidates = [];
       cm.legsByKey.forEach(leg => {
         if (leg.type !== side || leg.ltp <= 0) return;
         const absD = Math.abs(leg.delta);
-        const deltaDist = Math.abs(absD - 0.46);
+        const deltaDist = Math.abs(absD - targetDelta);
         const spreadPenalty = leg.spreadPct > 3 ? 0.5 : 0;
+        const thetaPct = (Math.abs(leg.theta) / leg.ltp) * 100;
+        const thetaPenalty = horizon === "SWING" && thetaPct > 3.2 ? 0.35 : 0;
+        const trapPenalty = leg.oiRegime.code === "SB" ? 0.45 : 0;
         const scBonus = leg.oiRegime.code === "SC" ? -0.12 : leg.oiRegime.code === "LB" ? -0.05 : 0;
-        candidates.push({ leg, score: deltaDist + spreadPenalty + scBonus });
+        candidates.push({ leg, score: deltaDist + spreadPenalty + thetaPenalty + trapPenalty + scBonus });
       });
       candidates.sort((a, b) => a.score - b.score);
       return candidates[0]?.leg || cm.legsByKey.get(`${state.spot.atmStrike}_${side}`) || null;
     }
 
-    function evaluateOptionBuyerConfluence(side) {
+    function evaluateCarryOrCutGate(side, bestLeg, multiDay) {
+      const cm = state.chainMetrics;
+      const spot = state.spot.price || 1;
+      const isBullSide = side === "CE";
+      const vwapHold = isBullSide ? spot >= cm.vwap : spot <= cm.vwap;
+      const failedCross = (state.liveCrossoverEvents || []).some(e => e.type === side && e.status === "FAILED");
+      const todayRow = state.daywiseRows[state.daywiseRows.length - 1];
+      const legCell = bestLeg && todayRow ? todayRow.options[bestLeg.strike]?.[side] : null;
+      const legMid = legCell && legCell.h && legCell.l ? (legCell.h + legCell.l) / 2 : 0;
+      const levelHold = !failedCross && (!legMid || (bestLeg?.ltp || 0) >= legMid * 0.96);
+
+      const atmSameLeg = cm.legsByKey.get(`${state.spot.atmStrike}_${side}`);
+      const noWritingTrap = (atmSameLeg?.oiRegime?.code !== "SB") && (bestLeg?.oiRegime?.code !== "SB");
+
+      const theta3dPct = bestLeg && bestLeg.ltp > 0 ? ((Math.abs(bestLeg.theta) * 3) / bestLeg.ltp) * 100 : 9.0;
+      const thetaSwingSafe = cm.dteDays >= 10 && theta3dPct <= 10.5;
+
+      const structIntact = isBullSide ? spot >= multiDay.prevLow : spot <= multiDay.prevHigh;
+
+      const checks = [
+        { label: isBullSide ? ">VWAP Control" : "<VWAP Control", pass: vwapHold },
+        { label: failedCross ? "Failed Crossover" : "Level / Mid Hold", pass: levelHold },
+        { label: "No Writing Trap", pass: noWritingTrap },
+        { label: `3D Theta ${theta3dPct.toFixed(1)}% / DTE ${cm.dteDays}d`, pass: thetaSwingSafe },
+        { label: isBullSide ? `Spot ≥ ₹${fmtNum(multiDay.prevLow)}` : `Spot ≤ ₹${fmtNum(multiDay.prevHigh)}`, pass: structIntact }
+      ];
+      const score = checks.filter(c => c.pass).length;
+      const verdict = score >= 4 && !failedCross ? "CARRY" : "CUT";
+      return {
+        score,
+        maxScore: 5,
+        verdict,
+        theta3dPct: Number(theta3dPct.toFixed(1)),
+        spotSl: isBullSide ? multiDay.prevLow : multiDay.prevHigh,
+        checks
+      };
+    }
+
+    function evaluateOptionBuyerConfluence(side, horizon = state.copilotHorizon) {
       const cm = state.chainMetrics;
       const spot = state.spot.price || 1;
       const isBullSide = side === "CE";
       const isBanned = state.bannedSymbols.has(state.selectedScript);
-      const bestLeg = pickRecommendedBuyerStrike(side);
+      const multiDay = computeMultiDaySwingMetrics();
+      const intradayLeg = pickRecommendedBuyerStrike(side, "INTRADAY");
+      const swingLeg = pickRecommendedBuyerStrike(side, "SWING");
+      const bestLeg = horizon === "SWING" ? swingLeg : intradayLeg;
 
-      // Pillar 1: EOD Institutional Delivery
+      // Universal Trap Checks (Failed Crossover & Active Writing Trap)
+      const failedCrossoverDetected = (state.liveCrossoverEvents || []).some(e => e.type === side && e.status === "FAILED");
+      const atmOppKey = `${state.spot.atmStrike}_${isBullSide ? "PE" : "CE"}`;
+      const atmSameKey = `${state.spot.atmStrike}_${side}`;
+      const sameLeg = cm.legsByKey.get(atmSameKey);
+      const oppLeg = cm.legsByKey.get(atmOppKey);
+      const writingTrapDetected = (sameLeg?.oiRegime?.code === "SB") || (bestLeg?.oiRegime?.code === "SB");
+
+      // Pillar 1: EOD Delivery + Multi-Day Trend / Relative Strength
       const recentDeliv = (state.nseDeliveryRows || []).slice(0, 3);
       const latestDeliv = recentDeliv[0];
       const hasBullSurge = recentDeliv.some(r => r.isBullBreakout || (r.isDelivDoubled && r.lastPrice >= (r.openPrice || r.lastPrice)));
       const hasBearSurge = recentDeliv.some(r => r.isBearBreakdown || (r.isDelivDoubled && r.lastPrice < (r.openPrice || r.lastPrice)));
       const highDelivPct = latestDeliv && latestDeliv.delivPct >= 55;
-      const p1Pass = isBullSide
+      const delivAligned = isBullSide
         ? (hasBullSurge || (highDelivPct && state.spot.chp > 0))
         : (hasBearSurge || (highDelivPct && state.spot.chp < 0));
-      const p1Warn = !p1Pass && recentDeliv.some(r => r.isDelivDoubled || (r.delivPct || 0) >= 50);
+      const trendAligned = isBullSide
+        ? (spot >= multiDay.ema5 && multiDay.ema5 >= multiDay.ema10 * 0.995)
+        : (spot <= multiDay.ema5 && multiDay.ema5 <= multiDay.ema10 * 1.005);
+      const notOverextended = isBullSide ? multiDay.stretchAtr <= 1.8 : multiDay.stretchAtr >= -1.8;
+      const rsAligned = isBullSide ? multiDay.rsVsNifty >= 0 : multiDay.rsVsNifty <= 0;
 
-      // Pillar 2: Intraday VWAP + 15m ORB + Nifty Alignment
+      // Pillar 2: VWAP, 15m ORB, 5m Momentum & Prev-Day High/Low Follow-Through
       const vwapOk = isBullSide ? spot >= cm.vwap : spot <= cm.vwap;
       const orbOk = isBullSide ? spot > cm.orb15High : spot < cm.orb15Low;
+      const momOk = isBullSide ? (state.spot.mom5m?.pct || 0) >= 0.12 : (state.spot.mom5m?.pct || 0) <= -0.12;
+      const prevDayBreak = isBullSide ? spot > multiDay.prevHigh : spot < multiDay.prevLow;
       const niftyOk = isBullSide ? state.nifty.chp >= -0.15 : state.nifty.chp <= 0.15;
-      const p2Pass = vwapOk && (orbOk || niftyOk);
-      const p2Warn = vwapOk || orbOk;
 
-      // Pillar 3: Option Writer Trapping & OI Wall Headroom
-      const atmOppKey = `${state.spot.atmStrike}_${isBullSide ? "PE" : "CE"}`;
-      const atmSameKey = `${state.spot.atmStrike}_${side}`;
-      const sameLeg = cm.legsByKey.get(atmSameKey);
-      const oppLeg = cm.legsByKey.get(atmOppKey);
-      const writersUnwinding = (sameLeg && sameLeg.oich < 0 && sameLeg.chg > 0) || (oppLeg && oppLeg.oich > 0);
+      // Pillar 3: OI Writer Trapping & OI Wall Headroom
+      const writersUnwinding = !writingTrapDetected && ((sameLeg && sameLeg.oich < 0 && sameLeg.chg > 0) || (oppLeg && oppLeg.oich > 0));
       const wallDistPct = isBullSide && cm.maxCallWallStrike > spot
         ? ((cm.maxCallWallStrike - spot) / spot) * 100
         : (!isBullSide && cm.maxPutWallStrike < spot ? ((spot - cm.maxPutWallStrike) / spot) * 100 : 2.5);
       const wallClear = wallDistPct >= 1.2;
-      const p3Pass = writersUnwinding && wallClear;
-      const p3Warn = writersUnwinding || wallClear;
 
-      // Pillar 4: Greeks, IV & DTE Sweet Spot
-      const absDelta = bestLeg ? Math.abs(bestLeg.delta) : 0.45;
-      const thetaPct = bestLeg && bestLeg.ltp > 0 ? (Math.abs(bestLeg.theta) / bestLeg.ltp) * 100 : 3.0;
-      const deltaOk = absDelta >= 0.35 && absDelta <= 0.60;
-      const thetaOk = thetaPct <= 6.0 && cm.dteDays >= 5;
+      // Pillar 4: Greeks, Theta & DTE (Intraday vs Swing thresholds)
+      const intraDelta = intradayLeg ? Math.abs(intradayLeg.delta) : 0.45;
+      const intraThetaPct = intradayLeg && intradayLeg.ltp > 0 ? (Math.abs(intradayLeg.theta) / intradayLeg.ltp) * 100 : 3.0;
+      const swingDelta = swingLeg ? Math.abs(swingLeg.delta) : 0.52;
+      const swingThetaPct = swingLeg && swingLeg.ltp > 0 ? (Math.abs(swingLeg.theta) / swingLeg.ltp) * 100 : 3.0;
       const ivVal = bestLeg ? bestLeg.iv : 30;
       const ivOk = ivVal <= 55;
-      const p4Pass = deltaOk && thetaOk && ivOk;
-      const p4Warn = deltaOk && cm.dteDays >= 3;
 
-      // Pillar 5: Bid-Ask Spread & NSE F&O Ban Guard
+      const intraGreeksPass = intraDelta >= 0.35 && intraDelta <= 0.62 && intraThetaPct <= 6.5 && cm.dteDays >= 2 && ivOk;
+      const intraGreeksWarn = intraDelta >= 0.30 && cm.dteDays >= 1;
+      const swingGreeksPass = swingDelta >= 0.48 && swingDelta <= 0.68 && swingThetaPct <= 3.2 && cm.dteDays >= 12 && ivOk;
+      const swingGreeksWarn = swingDelta >= 0.40 && swingThetaPct <= 5.0 && cm.dteDays >= 7;
+
+      // Pillar 5: Spread, F&O Ban & Failed-Crossover Trap Guard
       const spreadPct = bestLeg ? bestLeg.spreadPct : 1.5;
       const spreadOk = spreadPct <= 2.5;
-      const p5Pass = !isBanned && spreadOk && state.mwplEstimatePct < 90;
-      const p5Warn = !isBanned && spreadPct <= 4.5;
+      const p5Pass = !isBanned && !failedCrossoverDetected && spreadOk && state.mwplEstimatePct < 90;
+      const p5Warn = !isBanned && !failedCrossoverDetected && spreadPct <= 4.5;
+
+      // Dual-Track Scores (Intraday vs Swing 2-3D)
+      const pt = (pass, warn) => (pass ? 1 : warn ? 0.5 : 0);
+      const intradayRaw =
+        pt(rsAligned && (delivAligned || momOk), rsAligned || delivAligned) +
+        pt(vwapOk && (orbOk || momOk), vwapOk || orbOk) +
+        pt(writersUnwinding && wallClear, !writingTrapDetected && (writersUnwinding || wallClear)) +
+        pt(intraGreeksPass, intraGreeksWarn) +
+        pt(p5Pass, p5Warn);
+      const swingRaw =
+        pt(delivAligned && trendAligned && notOverextended, trendAligned || delivAligned) +
+        pt(vwapOk && (prevDayBreak || niftyOk) && notOverextended, vwapOk || prevDayBreak) +
+        pt(writersUnwinding && wallClear, !writingTrapDetected && (writersUnwinding || wallClear)) +
+        pt(swingGreeksPass, swingGreeksWarn) +
+        pt(p5Pass, p5Warn);
+
+      const trapCap = (isBanned || failedCrossoverDetected) ? 2.0 : writingTrapDetected ? 2.5 : 5.0;
+      const intradayScore = Number(Math.min(intradayRaw, trapCap).toFixed(1));
+      const swingScore = Number(Math.min(swingRaw, trapCap).toFixed(1));
+
+      // Display Pillars tailored to selected Horizon (HYBRID, INTRADAY, or SWING)
+      const isSwingMode = horizon === "SWING";
+      const isIntraMode = horizon === "INTRADAY";
+      const p1Pass = isSwingMode ? (delivAligned && trendAligned && notOverextended) : isIntraMode ? (rsAligned && (delivAligned || momOk)) : (delivAligned || (trendAligned && rsAligned));
+      const p1Warn = !p1Pass && (delivAligned || trendAligned || rsAligned || recentDeliv.some(r => r.isDelivDoubled || (r.delivPct || 0) >= 50));
+      const p2Pass = isSwingMode ? (vwapOk && prevDayBreak && notOverextended) : (vwapOk && (orbOk || niftyOk || momOk));
+      const p2Warn = !p2Pass && (vwapOk || orbOk || prevDayBreak);
+      const p3Pass = writersUnwinding && wallClear;
+      const p3Warn = !writingTrapDetected && (writersUnwinding || wallClear);
+      const thetaPct = bestLeg && bestLeg.ltp > 0 ? (Math.abs(bestLeg.theta) / bestLeg.ltp) * 100 : 3.0;
+      const p4Pass = isSwingMode ? swingGreeksPass : intraGreeksPass;
+      const p4Warn = isSwingMode ? swingGreeksWarn : intraGreeksWarn;
 
       const pillars = [
         {
-          title: "1. EOD Delivery Footprint",
+          title: isSwingMode ? "1. Delivery & 5/10 EMA Trend" : "1. Delivery & RS vs Nifty",
           status: p1Pass ? "pass" : p1Warn ? "warn" : "fail",
-          metric: latestDeliv && latestDeliv.delivPct !== null ? `${fmtNum(latestDeliv.delivPct, 1)}% Deliv` : "Awaiting CSV",
-          detail: p1Pass
-            ? `Institutional ${isBullSide ? "accumulation" : "distribution"} confirmed`
-            : `Latest Deliv Ratio: ${latestDeliv?.delivRatio ? latestDeliv.delivRatio.toFixed(2) + "x" : "—"}`
+          metric: latestDeliv && latestDeliv.delivPct !== null
+            ? `${fmtNum(latestDeliv.delivPct, 1)}% Deliv • RS ${fmtSigned(multiDay.rsVsNifty)}%`
+            : `EMA5 ₹${fmtNum(multiDay.ema5)} • RS ${fmtSigned(multiDay.rsVsNifty)}%`,
+          detail: !notOverextended
+            ? `⚠️ Extended (${multiDay.stretchAtr}× ATR5) — wait for pullback`
+            : trendAligned
+              ? `5/10 EMA aligned (₹${fmtNum(multiDay.ema5)} / ₹${fmtNum(multiDay.ema10)})`
+              : `Counter-trend vs 5D EMA (₹${fmtNum(multiDay.ema5)})`
         },
         {
-          title: "2. VWAP & 15m ORB Trend",
+          title: isSwingMode ? "2. VWAP & Prev-Day Breakout" : "2. VWAP, 15m ORB & 5m Mom",
           status: p2Pass ? "pass" : p2Warn ? "warn" : "fail",
           metric: `${spot >= cm.vwap ? ">VWAP" : "<VWAP"} (₹${fmtNum(cm.vwap)})`,
-          detail: orbOk
-            ? `${isBullSide ? "Broke above" : "Broke below"} 15m ORB (${fmtNum(cm.orb15Low)}–${fmtNum(cm.orb15High)})`
-            : `Inside 15m ORB (${fmtNum(cm.orb15Low)}–${fmtNum(cm.orb15High)})`
+          detail: prevDayBreak
+            ? `${isBullSide ? "Above Prev High" : "Below Prev Low"} (₹${fmtNum(isBullSide ? multiDay.prevHigh : multiDay.prevLow)})`
+            : orbOk
+              ? `${isBullSide ? "Broke above" : "Broke below"} 15m ORB (${fmtNum(cm.orb15Low)}–${fmtNum(cm.orb15High)})`
+              : `Needs ${isBullSide ? ">₹" + fmtNum(multiDay.prevHigh) : "<₹" + fmtNum(multiDay.prevLow)} (Prev ${isBullSide ? "H" : "L"})`
         },
         {
           title: "3. OI Writer Trap & Wall",
           status: p3Pass ? "pass" : p3Warn ? "warn" : "fail",
-          metric: `PCR ${cm.pcr.toFixed(2)} • Wall ${fmtStrike(isBullSide ? cm.maxCallWallStrike : cm.maxPutWallStrike)}`,
-          detail: wallClear
-            ? `${wallDistPct.toFixed(1)}% room to ${isBullSide ? "Call" : "Put"} OI Wall`
-            : `Caution: Close to ${fmtStrike(isBullSide ? cm.maxCallWallStrike : cm.maxPutWallStrike)} ${side} OI Wall`
+          metric: writingTrapDetected
+            ? `⚠️ ${side} WRITING TRAP`
+            : `PCR ${cm.pcr.toFixed(2)} • Wall ${fmtStrike(isBullSide ? cm.maxCallWallStrike : cm.maxPutWallStrike)}`,
+          detail: writingTrapDetected
+            ? `Price ↓ + OI ↑ on ${side} — writers capping upside`
+            : wallClear
+              ? `${wallDistPct.toFixed(1)}% room to ${isBullSide ? "Call" : "Put"} OI Wall`
+              : `Caution: Close to ${fmtStrike(isBullSide ? cm.maxCallWallStrike : cm.maxPutWallStrike)} ${side} OI Wall`
         },
         {
-          title: "4. Greeks, IV & DTE",
+          title: isSwingMode ? "4. Swing Greeks & DTE (≥12d)" : "4. Greeks, IV & DTE",
           status: p4Pass ? "pass" : p4Warn ? "warn" : "fail",
           metric: bestLeg ? `Δ ${bestLeg.delta.toFixed(2)} • IV ${bestLeg.iv}%` : `DTE ${cm.dteDays}d`,
-          detail: `Theta burn ${thetaPct.toFixed(1)}%/day • DTE ${cm.dteDays}d${cm.dteDays <= 4 ? " (Physical Margin Risk!)" : ""}`
+          detail: `Theta ${thetaPct.toFixed(1)}%/d (${(thetaPct * 3).toFixed(0)}%/3d) • DTE ${cm.dteDays}d${cm.dteDays <= 4 ? " (Expiry Risk!)" : ""}`
         },
         {
-          title: "5. Spread & F&O Ban Guard",
+          title: "5. Trap, Spread & Ban Guard",
           status: p5Pass ? "pass" : p5Warn ? "warn" : "fail",
-          metric: isBanned ? "🚫 IN F&O BAN" : `Spread ${spreadPct.toFixed(2)}%`,
+          metric: isBanned ? "🚫 IN F&O BAN" : failedCrossoverDetected ? "❌ FAILED CROSSOVER" : `Spread ${spreadPct.toFixed(2)}%`,
           detail: isBanned
             ? "Fresh F&O positions prohibited by NSE"
-            : `Bid ₹${fmtOpt(bestLeg?.bid)} × Ask ₹${fmtOpt(bestLeg?.ask)}`
+            : failedCrossoverDetected
+              ? "Prior digit crossover broke down — wait for reclaim"
+              : `Bid ₹${fmtOpt(bestLeg?.bid)} × Ask ₹${fmtOpt(bestLeg?.ask)}`
         }
       ];
 
-      const score = pillars.reduce((acc, p) => acc + (p.status === "pass" ? 1 : p.status === "warn" ? 0.5 : 0), 0);
-      return { side, score, isBanned, bestLeg, pillars };
+      const carryGate = evaluateCarryOrCutGate(side, swingLeg || bestLeg, multiDay);
+      const score = isSwingMode ? swingScore : isIntraMode ? intradayScore : Number(Math.max(intradayScore, swingScore).toFixed(1));
+      return {
+        side,
+        horizon,
+        score,
+        intradayScore,
+        swingScore,
+        isBanned,
+        writingTrapDetected,
+        failedCrossoverDetected,
+        bestLeg,
+        intradayLeg,
+        swingLeg,
+        multiDay,
+        carryGate,
+        pillars
+      };
     }
 
     function renderRibbonStrategyChipsHtml() {
@@ -6518,6 +6793,11 @@ if __name__ == "__main__":
 
     function toggleCopilotCollapse() {
       state.copilotCollapsed = !state.copilotCollapsed;
+      renderStrategyCopilot();
+    }
+
+    function setCopilotHorizon(horizon) {
+      state.copilotHorizon = horizon;
       renderStrategyCopilot();
     }
 
@@ -6581,12 +6861,18 @@ if __name__ == "__main__":
       const peEval = evaluateOptionBuyerConfluence("PE");
       const chosen = state.copilotSide === "CE" ? ceEval : state.copilotSide === "PE" ? peEval : (ceEval.score >= peEval.score ? ceEval : peEval);
 
-      // Header Badges
+      // Header Badges (Universal Trap Blocker + Dual-Track Intraday / Swing Pills)
       const verdictEl = document.getElementById("copilotVerdictBadge");
       if (verdictEl) {
         if (chosen.isBanned) {
           verdictEl.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-red-600 text-white border-red-700";
           verdictEl.textContent = "🚫 BLOCKED: STOCK IN NSE F&O BAN";
+        } else if (chosen.failedCrossoverDetected) {
+          verdictEl.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-red-600 text-white border-red-700";
+          verdictEl.textContent = `❌ TRAP BLOCKED: FAILED ${chosen.side} CROSSOVER`;
+        } else if (chosen.writingTrapDetected) {
+          verdictEl.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-red-100 text-red-900 border-red-400";
+          verdictEl.textContent = `⚠️ ${chosen.side} WRITING TRAP (Price ↓ + OI ↑)`;
         } else if (chosen.score >= 4) {
           verdictEl.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${chosen.side === "CE" ? "bg-green-600 text-white border-green-700" : "bg-red-600 text-white border-red-700"}`;
           verdictEl.textContent = `${chosen.side === "CE" ? "🟢 HIGH-CONVICTION CE BUY" : "🔴 HIGH-CONVICTION PE BUY"} (${chosen.score}/5)`;
@@ -6597,6 +6883,20 @@ if __name__ == "__main__":
           verdictEl.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300";
           verdictEl.textContent = `⏳ LOW-EDGE / CHOP ZONE (${chosen.score}/5 — Avoid Buying)`;
         }
+      }
+
+      const intraPill = document.getElementById("copilotIntradayPill");
+      if (intraPill) {
+        const go = chosen.intradayScore >= 4 && !chosen.isBanned && !chosen.failedCrossoverDetected;
+        intraPill.className = `text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${go ? "bg-green-100 text-green-900 border-green-400" : chosen.intradayScore >= 3 ? "bg-blue-50 text-blue-800 border-blue-300" : "bg-slate-100 text-slate-600 border-slate-300"}`;
+        intraPill.textContent = `⚡ Intraday: ${chosen.intradayScore}/5 ${go ? "GO" : chosen.intradayScore >= 3 ? "WATCH" : "SKIP"}`;
+      }
+
+      const swingPill = document.getElementById("copilotSwingPill");
+      if (swingPill) {
+        const go = chosen.swingScore >= 4 && !chosen.isBanned && !chosen.failedCrossoverDetected;
+        swingPill.className = `text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border ${go ? "bg-indigo-600 text-white border-indigo-700" : chosen.swingScore >= 3 ? "bg-indigo-50 text-indigo-800 border-indigo-300" : "bg-amber-50 text-amber-800 border-amber-300"}`;
+        swingPill.textContent = `🌊 Swing 2-3D: ${chosen.swingScore}/5 ${go ? "GO" : chosen.swingScore >= 3 ? "WAIT" : "AVOID"}`;
       }
 
       const banPill = document.getElementById("copilotBanPill");
@@ -6624,6 +6924,9 @@ if __name__ == "__main__":
       if (state.copilotCollapsed) return;
 
       // Render Tab 1: Confluence & OI Structure
+      document.querySelectorAll("#copilotHorizonPills .seg-btn").forEach(b =>
+        b.classList.toggle("active", b.getAttribute("data-chorizon") === state.copilotHorizon)
+      );
       document.querySelectorAll("#copilotSidePills .seg-btn").forEach(b =>
         b.classList.toggle("active", b.getAttribute("data-cside") === state.copilotSide)
       );
@@ -6659,6 +6962,28 @@ if __name__ == "__main__":
             </div>
           `;
         }).join("");
+      }
+
+      const carryEl = document.getElementById("copilotCarryGateStrip");
+      if (carryEl && chosen.carryGate) {
+        const cg = chosen.carryGate;
+        const isCarry = cg.verdict === "CARRY" && !chosen.isBanned;
+        carryEl.className = `rounded-lg border px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2 ${isCarry ? "bg-green-50 border-green-300 text-green-900" : "bg-amber-50 border-amber-300 text-amber-950"}`;
+        carryEl.innerHTML = `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-black px-2 py-0.5 rounded ${isCarry ? "bg-green-600 text-white" : "bg-red-600 text-white"}">
+              ${isCarry ? `✅ 3:00 PM CARRY-OR-CUT: SAFE TO CARRY 2–3D (${cg.score}/5)` : `✂️ 3:00 PM CARRY-OR-CUT: CUT INTRADAY — DO NOT CARRY (${cg.score}/5)`}
+            </span>
+            <span class="font-bold text-slate-700">Hard Spot SL: ₹${fmtNum(cg.spotSl)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            ${cg.checks.map(c => `
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${c.pass ? "bg-white text-green-800 border-green-300" : "bg-white text-red-700 border-red-300"}">
+                ${c.pass ? "✓" : "✕"} ${escapeHtml(c.label)}
+              </span>
+            `).join("")}
+          </div>
+        `;
       }
 
       const footerEl = document.getElementById("copilotActionFooter");
@@ -6885,6 +7210,43 @@ if __name__ == "__main__":
           <span class="text-[11px] font-semibold ${Math.abs(beMovePct) <= 3 ? "text-green-700" : "text-amber-700"}">${fmtPct(beMovePct)} from Spot ₹${fmtNum(state.spot.price)}</span>
         </div>
       `;
+
+      const dualEl = document.getElementById("calcDualExitPlan");
+      if (dualEl) {
+        const multiDay = computeMultiDaySwingMetrics();
+        const cg = evaluateCarryOrCutGate(optType, leg, multiDay);
+        const intraSlPct = Math.min(slPct, 15);
+        const intraSlPrice = Math.max(0.05, entry * (1 - intraSlPct / 100));
+        const intraTgtPrice = entry + (entry - intraSlPrice) * 1.5;
+        const theta3dPts = thetaPerDay * 3;
+        const swing3dTgtPrice = entry + grossTargetPts + theta3dPts;
+        const extraSpot3d = theta3dPts / absDelta;
+        const spotInvalidation = optType === "CE" ? multiDay.prevLow : multiDay.prevHigh;
+
+        dualEl.innerHTML = `
+          <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-2.5 text-[11px]">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="font-black text-blue-900">⚡ Intraday Exit Plan (Same-Day Profit)</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">₹0 Overnight Theta</span>
+            </div>
+            <div class="text-slate-700 font-semibold leading-relaxed">
+              SL: <strong class="text-red-700">₹${fmtOpt(intraSlPrice)} (-${intraSlPct}%)</strong> or Spot ${optType === "CE" ? "&lt;" : "&gt;"} VWAP (<strong>₹${fmtNum(state.chainMetrics.vwap)}</strong>) •
+              Quick 1:1.5 Target: <strong class="text-green-700">₹${fmtOpt(intraTgtPrice)}</strong>
+            </div>
+          </div>
+          <div class="${cg.verdict === "CARRY" ? "bg-indigo-50/60 border-indigo-200" : "bg-amber-50/70 border-amber-300"} border rounded-xl p-2.5 text-[11px]">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span class="font-black text-slate-900">🌊 If Carried 2–3 Days (Conditional Swing)</span>
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${cg.verdict === "CARRY" ? "bg-green-600 text-white" : "bg-red-600 text-white"}">${cg.verdict === "CARRY" ? "✓ CARRY OK" : "✂️ CUT AT 3:15 PM"}</span>
+            </div>
+            <div class="text-slate-700 font-semibold leading-relaxed">
+              3D Theta Drag: <strong class="text-red-700">₹${theta3dPts.toFixed(2)}</strong> (+₹${fmtNum(extraSpot3d)} extra Spot needed) •
+              3D Target: <strong class="text-indigo-800">₹${fmtOpt(swing3dTgtPrice)}</strong> •
+              Hard Spot SL: <strong class="text-red-700">₹${fmtNum(spotInvalidation)}</strong>
+            </div>
+          </div>
+        `;
+      }
 
       adviceBar.innerHTML = `
         <span>
@@ -7296,6 +7658,46 @@ if __name__ == "__main__":
             driver.assertEqual(dayObj.ltp, 1.37, "Intraday aggregation must preserve final traded bar LTP (1.37)");
             driver.assertEqual(dayObj.close, 1.41, "Daily merge must preserve official Close (1.41) separately");
             driver.assertEqual(dayObj.oi, 7219125, "Daily oi_flag=1 merge must preserve Open Interest (72,19,125)");
+          }
+        },
+        {
+          id: "TC-19",
+          name: "Failed Digit Crossover Trap Blocker (Friday ₹104 → Monday ₹95)",
+          run: () => {
+            const friCell = { h: 108, l: 96, ltp: 104, close: 104, prevClose: 95, prevTickLtp: 98 };
+            const monCell = { h: 98, l: 92, ltp: 95, close: 95, prevClose: 104, prevTickLtp: 96 };
+            const hit = evaluateCellCrossover(monCell, friCell, { type: "CE", spot: 5790, prevHigh: 5860, prevLow: 5780, vwap: 5810 });
+            driver.assert(!!hit && hit.status === "FAILED" && hit.threshold === 100, "Monday ₹95 after Friday ₹100+ crossover must flag FAILED trap");
+          }
+        },
+        {
+          id: "TC-20",
+          name: "Dual-Track Intraday vs Swing Confluence & Call Writing Trap Penalty",
+          run: async () => {
+            await selectScript("GMRAIRPORT");
+            setCopilotHorizon("HYBRID");
+            const res = evaluateOptionBuyerConfluence("CE", "HYBRID");
+            driver.assert(typeof res.intradayScore === "number" && typeof res.swingScore === "number", "Confluence must compute both intradayScore and swingScore");
+            const atmLeg = state.chainMetrics.legsByKey.get(`${state.spot.atmStrike}_CE`);
+            const savedRegime = atmLeg?.oiRegime;
+            if (atmLeg) atmLeg.oiRegime = { code: "SB", label: "🔴 Writing Wall", cls: "" };
+            const trapRes = evaluateOptionBuyerConfluence("CE", "HYBRID");
+            driver.assert(trapRes.writingTrapDetected && trapRes.intradayScore <= 2.5, "Writing Trap must cap score ≤ 2.5");
+            if (atmLeg && savedRegime) atmLeg.oiRegime = savedRegime;
+          }
+        },
+        {
+          id: "TC-21",
+          name: "3:00 PM Carry-or-Cut Gate & Dual Exit Plan Calculator",
+          run: () => {
+            const multiDay = computeMultiDaySwingMetrics();
+            const weakLeg = { strike: 105, type: "CE", ltp: 1.37, delta: 0.28, theta: -0.15, oiRegime: { code: "SB" } };
+            const cutRes = evaluateCarryOrCutGate("CE", weakLeg, multiDay);
+            driver.assertEqual(cutRes.verdict, "CUT", "High-Theta + Writing Trap leg must trigger CUT verdict");
+            loadStrikeIntoCalculator(105, "CE", true);
+            const dualTxt = driver.getText("#calcDualExitPlan");
+            driver.assert(dualTxt.includes("Intraday Exit Plan") && dualTxt.includes("If Carried 2–3 Days"), "Calculator must render Dual Exit Plan cards");
+            setCopilotTab("confluence");
           }
         }
       ];
