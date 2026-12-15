@@ -1,0 +1,9 @@
+{
+  "name": "stockoptionsdashboard",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  }
+}
